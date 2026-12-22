@@ -50,7 +50,10 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
+    // BOM 2024.08.00 = Compose 1.7.0 — official tested combo with
+    // AGP 8.5.2 + Kotlin 2.0.20 (BOM 2024.06.00 runtime is too old
+    // for Kotlin 2.0.20's compose compiler and fails the build).
+    val composeBom = platform("androidx.compose:compose-bom:2024.08.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 

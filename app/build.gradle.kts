@@ -39,9 +39,9 @@ android {
     buildFeatures {
         compose = true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
-    }
+    // NOTE: Kotlin 2.0 compose compiler plugin auto-selects the compiler
+    // version — do NOT set composeOptions.kotlinCompilerExtensionVersion,
+    // it breaks the build with Kotlin 2.0.20.
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

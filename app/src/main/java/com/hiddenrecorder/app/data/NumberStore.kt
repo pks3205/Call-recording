@@ -13,11 +13,6 @@ class NumberStore(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    companion object {
-        private const val PREFS = "hidden_recorder_numbers"
-        private const val KEY_NUMBERS = "numbers"
-    }
-
     fun getAll(): List<String> =
         prefs.getStringSet(KEY_NUMBERS, emptySet())?.toList()?.sorted() ?: emptyList()
 
@@ -65,6 +60,9 @@ class NumberStore(context: Context) {
     }
 
     companion object {
+        private const val PREFS = "hidden_recorder_numbers"
+        private const val KEY_NUMBERS = "numbers"
+
         /** Keep digits only; compare on last 10 digits (Indian numbers). */
         fun normalize(raw: String?): String {
             if (raw.isNullOrBlank()) return ""

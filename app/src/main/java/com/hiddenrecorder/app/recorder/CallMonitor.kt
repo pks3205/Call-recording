@@ -1,9 +1,7 @@
 package com.hiddenrecorder.app.recorder
 
 import android.content.Context
-import android.os.Build
 import android.telephony.PhoneStateListener
-import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import com.hiddenrecorder.app.data.AppSettings
 import com.hiddenrecorder.app.data.NumberStore
@@ -12,8 +10,12 @@ import com.hiddenrecorder.app.data.NumberStore
  * Listens to call state silently and starts/stops recording.
  * No UI, no popup, no beep during call.
  *
- * - Android 12+ (API 31+): TelephonyCallback
- * - Older: PhoneStateListener (deprecated but still works on API 26-30)
+ * Uses PhoneStateListener for all API levels (26+). It is deprecated
+ * in favour of TelephonyCallback on API 31+, but listen() still
+ * delivers LISTEN_CALL_STATE events on modern Android, and its
+ * override signature is stable across API levels — unlike
+ * TelephonyCallback.CallStateListener whose signature differs
+ * between stub versions and broke compilation.
  */
 class CallMonitor(
     private val context: Context,
@@ -21,7 +23,6 @@ class CallMonitor(
 ) {
 
     private var telephony: TelephonyManager? = null
-    private var callback: TelephonyCallback? = null
     private var listener: PhoneStateListener? = null
 
     private var ringingNumber: String? = null
@@ -31,29 +32,16 @@ class CallMonitor(
     fun startListening() {
         telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val cb = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
-                    override fun onCallStateChanged(state: Int, phoneNumber: String) {
-                        handleState(state, phoneNumber)
-                    }
+            @Suppress("DEPRECATION")
+            val l = object : PhoneStateListener() {
+                @Deprecated("Deprecated in Java")
+                override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+                    handleState(state, phoneNumber ?: "")
                 }
-                callback = cb
-                telephony?.registerTelephonyCallback(
-                    context.mainExecutor,
-                    cb
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                val l = object : PhoneStateListener() {
-                    @Deprecated("Deprecated in Java")
-                    override fun onCallStateChanged(state: Int, phoneNumber: String?) {
-                        handleState(state, phoneNumber ?: "")
-                    }
-                }
-                listener = l
-                @Suppress("DEPRECATION")
-                telephony?.listen(l, PhoneStateListener.LISTEN_CALL_STATE)
             }
+            listener = l
+            @Suppress("DEPRECATION")
+            telephony?.listen(l, PhoneStateListener.LISTEN_CALL_STATE)
         } catch (e: SecurityException) {
             // READ_PHONE_STATE not granted yet
         } catch (e: Exception) {
@@ -62,15 +50,12 @@ class CallMonitor(
 
     fun stopListening() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && callback != null) {
-                telephony?.unregisterTelephonyCallback(callback!!)
-            } else if (listener != null) {
+            if (listener != null) {
                 @Suppress("DEPRECATION")
                 telephony?.listen(listener, PhoneStateListener.LISTEN_NONE)
             }
         } catch (e: Exception) {
         }
-        callback = null
         listener = null
         telephony = null
     }

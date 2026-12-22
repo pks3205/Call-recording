@@ -32,7 +32,7 @@ class CallMonitor(
         telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val cb = object : TelephonyCallback() {
+                val cb = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
                     override fun onCallStateChanged(state: Int, phoneNumber: String) {
                         handleState(state, phoneNumber)
                     }

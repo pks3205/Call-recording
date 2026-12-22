@@ -120,7 +120,8 @@ class RecorderService : Service() {
                 PowerManager.PARTIAL_WAKE_LOCK,
                 "HiddenRecorder::CallMonitor"
             ).apply {
-                setAndAllowWhileIdle(true)
+                // NOTE: setAndAllowWhileIdle() is API 35+ — not available with
+                // compileSdk 34, so plain timed acquire is used instead.
                 acquire(60 * 60 * 1000L) // 1 hour max, renewed on restart
             }
         } catch (e: Exception) {

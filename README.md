@@ -21,6 +21,8 @@ Extra: Play / Share / Delete recordings, quality setting, reboot ke baad auto-st
 
 ## APK kaise milega (bina Android Studio ke)
 
+> Pehle ek baar GitHub web par workflow add karo: repo → **Add file → Create new file** → path `.github/workflows/build.yml` → `docs/build-workflow.yml` ka content paste karke commit karo. (Arena se workflow file directly push nahi ho sakti, isliye ye step ek baar manual hai.)
+
 1. Is repo ke **Actions** tab me jao → **Build APK** workflow → latest run → **HiddenRecorder-debug-apk** download karo.
 2. APK phone me install karo (unknown sources allow karo).
 3. App kholo → **Permissions do** (Mic + Phone) → **Start** dabao.

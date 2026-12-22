@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hidden Call Recorder — Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px; display: grid; grid-template-columns: 1fr 340px; gap: 40px; align-items: start; }
+  @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; } .phone { margin: 0 auto; } }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  .sub { color: #94a3b8; margin-bottom: 24px; line-height: 1.6; }
+  .feat { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .feat b { color: #fff; }
+  .feat p { color: #94a3b8; font-size: 14px; margin-top: 4px; line-height: 1.5; }
+  .steps { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-top: 16px; }
+  .steps ol { margin-left: 20px; color: #cbd5e1; line-height: 1.8; font-size: 14px; }
+  .warn { background: #422006; border: 1px solid #854d0e; color: #fde68a; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 13px; line-height: 1.6; }
+  code { background: #0f172a; padding: 2px 6px; border-radius: 6px; color: #7dd3fc; }
+  /* Phone mockup */
+  .phone { width: 320px; background: #000; border-radius: 36px; padding: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); border: 2px solid #334155; }
+  .screen { background: #f8fafc; color: #0f172a; border-radius: 28px; overflow: hidden; height: 600px; display: flex; flex-direction: column; }
+  .statusbar { background: #fff; padding: 8px 16px; font-size: 12px; display: flex; justify-content: space-between; color: #64748b; }
+  .appbar { background: #fff; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+  .appbar h2 { font-size: 18px; }
+  .appbar p { font-size: 12px; color: #64748b; }
+  .content { flex: 1; overflow-y: auto; padding: 14px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card h3 { font-size: 14px; margin-bottom: 6px; }
+  .card p { font-size: 12px; color: #64748b; line-height: 1.5; }
+  .btn { background: #1a73e8; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  .btn.ghost { background: #e8f0fe; color: #1a73e8; }
+  .chip { display: inline-block; border: 1px solid #cbd5e1; border-radius: 20px; padding: 5px 12px; font-size: 12px; margin: 2px; cursor: pointer; background: #fff; }
+  .chip.on { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 13px; }
+  .switch { width: 44px; height: 24px; background: #cbd5e1; border-radius: 20px; position: relative; cursor: pointer; flex-shrink: 0; }
+  .switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: .2s; }
+  .switch.on { background: #1a73e8; }
+  .switch.on::after { left: 22px; }
+  .tabbar { background: #fff; border-top: 1px solid #e2e8f0; display: flex; }
+  .tab { flex: 1; text-align: center; padding: 10px 4px; font-size: 11px; color: #64748b; cursor: pointer; }
+  .tab.on { color: #1a73e8; font-weight: 600; }
+  .tab span { display: block; font-size: 18px; }
+  .num { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
+  .rec { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .rec b { font-size: 12px; }
+  .rec p { font-size: 11px; color: #64748b; }
+  .hidden { display: none !important; }
+  input[type=text], input[type=password] { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .toast { background: #0f172a; color: #fff; font-size: 12px; padding: 8px 12px; border-radius: 8px; margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>📞 Hidden Call Recorder</h1>
+    <p class="sub">Mobile ke liye hidden recording app — call ke dauran koi pata nahi chalta, recording aapke folder me save hoti hai, aur sirf selected number ki recording ka option hai.</p>
+
+    <div class="feat"><b>🙈 Hidden rahe</b><p>Icon hide karo — Calculator / Notes ke roop me dikhega. PIN lock bhi hai. Secret code <code>*#*#7376#*#*</code> se app kholo.</p></div>
+    <div class="feat"><b>📁 Apni pasand ka folder</b><p>"Folder choose karo" se apna folder select karo (jaise <code>Music/Calls</code>). Har recording wahi <code>.m4a</code> file me save hogi.</p></div>
+    <div class="feat"><b>🤫 Call ke dauran pata na chale</b><p>Auto-record background me — koi beep, vibration ya popup nahi. Notification bhi silent "System" wala hai.</p></div>
+    <div class="feat"><b>☎️ Specific number</b><p>Numbers tab me number add karo, phir mode: <b>All calls / Only selected / Exclude selected</b>. Sirf unki hi recording hogi.</p></div>
+
+    <div class="steps">
+      <b>APK kaise install karein</b>
+      <ol>
+        <li>GitHub repo ke <b>Actions</b> tab → <b>Build APK</b> → latest run → APK download karo.</li>
+        <li>Phone me install karo, <b>Permissions do</b> (Mic + Phone), <b>Start</b> dabao.</li>
+        <li><b>Folder choose karo</b> → apna folder select karo.</li>
+        <li><b>Numbers</b> me number add karo → mode <b>Only selected</b> rakho.</li>
+        <li><b>Settings</b> me Hidden mode ON karo — bas, kaam shuru!</li>
+      </ol>
+    </div>
+
+    <div class="warn">⚠️ <b>Legal note:</b> Sirf apni calls record karo aur dusri party ki consent lo. Android 10+ me bina root ke app speaker + mic se dono side record karta hai (speaker ON rahega). Android 14+ me ek chhota silent notification compulsory hai — use hide nahi kiya ja sakta.</div>
+  </div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋</span></div>
+      <div class="appbar"><h2>Voice Recorder</h2><p>Hidden • Silent • Auto-record</p></div>
+
+      <!-- HOME -->
+      <div class="content" id="tab-home">
+        <div class="card">
+          <h3 id="rec-status">⚪ Recorder OFF</h3>
+          <p>Call ke dauran koi beep / popup nahi aayega.</p>
+          <div style="margin-top:10px"><button class="btn" id="start-btn" onclick="toggleRec()">Start</button></div>
+        </div>
+        <div class="card">
+          <div class="row"><span>Auto-record calls</span><div class="switch on" id="sw-auto" onclick="this.classList.toggle('on')"></div></div>
+          <div class="row"><span>Speaker ON (mic mode)</span><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="card">
+          <h3>Recording mode</h3>
+          <div>
+            <span class="chip" onclick="pickChip(this)">All calls</span>
+            <span class="chip on" onclick="pickChip(this)">Only selected</span>
+            <span class="chip" onclick="pickChip(this)">Exclude selected</span>
+          </div>
+          <p id="mode-desc">Sirf Numbers tab me add kiye numbers ki recording hogi.</p>
+        </div>
+        <div class="card">
+          <h3>Save folder</h3>
+          <p>Abhi: <b id="folder-name">Music/Calls</b></p>
+          <div style="margin-top:8px"><button class="btn ghost" onclick="cycleFolder()">Folder choose karo</button></div>
+          <p>Recording isi folder me .m4a file me save hogi.</p>
+        </div>
+        <div id="home-toast"></div>
+      </div>
+
+      <!-- NUMBERS -->
+      <div class="content hidden" id="tab-numbers">
+        <div class="card">
+          <h3>Selected numbers</h3>
+          <p>In numbers ki recording mode ke hisaab se hogi.</p>
+          <div style="display:flex; gap:8px; margin-top:10px">
+            <input type="text" id="new-num" placeholder="9876543210">
+            <button class="btn" onclick="addNum()">Add</button>
+          </div>
+          <div style="margin-top:8px"><button class="btn ghost" onclick="addNum('9876543210')">Contacts se choose karo</button></div>
+        </div>
+        <div id="num-list"></div>
+      </div>
+
+      <!-- RECORDINGS -->
+      <div class="content hidden" id="tab-recs">
+        <div class="card"><h3>Recordings</h3><p id="rec-count">2 files • Music/Calls</p></div>
+        <div class="rec"><b>20261222_153045_9876543210_incoming.m4a</b><p>64 KB • 22 Dec, 03:30 PM</p><button class="btn ghost" style="margin-top:6px" onclick="playRec(this)">▶ Play</button></div>
+        <div class="rec"><b>20261222_141210_9123456780_outgoing.m4a</b><p>128 KB • 22 Dec, 02:12 PM</p><button class="btn ghost" style="margin-top:6px" onclick="playRec(this)">▶ Play</button></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="content hidden" id="tab-settings">
+        <div class="card">
+          <h3>Hidden mode</h3>
+          <div class="row"><span>Icon hide (Calculator dikhega)</span><div class="switch" onclick="this.classList.toggle('on'); toast('settings-toast','Icon Calculator ban gaya 🙈')"></div></div>
+          <div class="row"><span>Disguise</span><span class="chip on">Calculator</span></div>
+          <p>Secret code: <code>*#*#7376#*#*</code></p>
+        </div>
+        <div class="card">
+          <h3>PIN lock</h3>
+          <div class="row"><span>PIN lagao</span><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+          <input type="password" placeholder="New PIN (4 digit)" maxlength="4">
+        </div>
+        <div class="card">
+          <h3>Audio source</h3>
+          <span class="chip on">Auto</span><span class="chip">Voice Call (root)</span><span class="chip">Mic+Speaker</span>
+          <h3 style="margin-top:10px">Quality</h3>
+          <span class="chip">Low</span><span class="chip on">Medium</span><span class="chip">High</span>
+        </div>
+        <div class="card">
+          <div class="row"><span>Reboot ke baad auto-start</span><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div id="settings-toast"></div>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab on" data-t="home" onclick="showTab('home',this)"><span>●</span>Home</div>
+        <div class="tab" data-t="numbers" onclick="showTab('numbers',this)"><span>☎</span>Numbers</div>
+        <div class="tab" data-t="recs" onclick="showTab('recs',this)"><span>▶</span>Recordings</div>
+        <div class="tab" data-t="settings" onclick="showTab('settings',this)"><span>⚙</span>Settings</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let nums = ['9876543210', '9123456780'];
+let folders = ['Music/Calls', 'Download/MyRecordings', 'Documents/Calls'];
+let fi = 0;
+let recOn = false;
+
+function showTab(name, el) {
+  document.querySelectorAll('.content').forEach(c => c.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+}
+function toggleRec() {
+  recOn = !recOn;
+  document.getElementById('rec-status').textContent = recOn ? '🟢 Recorder ON' : '⚪ Recorder OFF';
+  document.getElementById('start-btn').textContent = recOn ? 'Stop' : 'Start';
+  toast('home-toast', recOn ? 'Recorder ON — ab calls auto-record hongi 🤫' : 'Recorder OFF');
+}
+function pickChip(el) {
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  const t = el.textContent;
+  document.getElementById('mode-desc').textContent =
+    t === 'All calls' ? 'Har call record hogi.' :
+    t === 'Only selected' ? 'Sirf Numbers tab me add kiye numbers ki recording hogi.' :
+    'List wale numbers ko chhod ke sab record honge.';
+}
+function cycleFolder() {
+  fi = (fi + 1) % folders.length;
+  document.getElementById('folder-name').textContent = folders[fi];
+  toast('home-toast', 'Folder set: ' + folders[fi] + ' 📁');
+}
+function renderNums() {
+  const list = document.getElementById('num-list');
+  list.innerHTML = nums.length ? '' : '<div class="card"><p>Abhi koi number nahi hai.</p></div>';
+  nums.forEach((n, i) => {
+    const d = document.createElement('div');
+    d.className = 'num';
+    d.innerHTML = '<span>' + n + '</span><button class="btn ghost" onclick="delNum(' + i + ')">Remove</button>';
+    list.appendChild(d);
+  });
+}
+function addNum(prefill) {
+  const inp = document.getElementById('new-num');
+  const v = (prefill || inp.value).trim();
+  if (!v) return;
+  if (!nums.includes(v)) nums.push(v);
+  inp.value = '';
+  renderNums();
+}
+function delNum(i) { nums.splice(i, 1); renderNums(); }
+function playRec(btn) {
+  btn.textContent = '⏸ Playing…';
+  setTimeout(() => btn.textContent = '▶ Play', 2000);
+}
+function toast(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = '<div class="toast">' + msg + '</div>';
+  setTimeout(() => el.innerHTML = '', 2500);
+}
+renderNums();
+</script>
+</body>
+</html>

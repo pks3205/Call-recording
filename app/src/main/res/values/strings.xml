@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voice Recorder</string>
+    <string name="disguise_calculator">Calculator</string>
+    <string name="disguise_notes">Notes</string>
+    <string name="notification_channel_name">System</string>
+    <string name="notification_channel_desc">System service</string>
+    <string name="notification_title">System</string>
+    <string name="notification_text">Running in background</string>
+</resources>
